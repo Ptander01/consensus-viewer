@@ -1,0 +1,103 @@
+{
+  "company_clean": [
+    "Apex Cloud Solutions",
+    "Atlas Data Services",
+    "Bedrock Digital",
+    "Cirrus Platforms",
+    "Forge Data Corp",
+    "Horizon Networks",
+    "Ironclad Hosting",
+    "Keystone Cloud",
+    "Meridian Digital",
+    "NovaTech Industries",
+    "Pinnacle Systems",
+    "Sentinel Hosting",
+    "Summit Technologies",
+    "Titan Infrastructure",
+    "Vanguard Computing"
+  ],
+  "company_clean_filter": [
+    "Hyperscaler",
+    "Colocation",
+    "Enterprise"
+  ],
+  "source": [
+    "DataScout Alpha",
+    "InfraTracker",
+    "BuildWatch",
+    "GridMonitor",
+    "SiteIntel",
+    "CapacityView",
+    "PowerScope",
+    "FacilityPulse",
+    "ConstructionIQ"
+  ],
+  "facility_status": [
+    "Active",
+    "Under Construction",
+    "Planned",
+    "Pre-Development",
+    "Decommissioned"
+  ],
+  "region": [
+    "AMER",
+    "APAC",
+    "EMEA"
+  ],
+  "country": [
+    "Australia",
+    "Canada",
+    "China",
+    "France",
+    "Germany",
+    "Ireland",
+    "Japan",
+    "Netherlands",
+    "Singapore",
+    "South Korea",
+    "Spain",
+    "Sweden",
+    "Switzerland",
+    "United Kingdom",
+    "United States"
+  ],
+  "state_abbr": [
+    "AZ",
+    "CA",
+    "England",
+    "GA",
+    "Hesse",
+    "Hong Kong",
+    "IL",
+    "IN",
+    "Ile-de-France",
+    "Kanto",
+    "Leinster",
+    "Madrid",
+    "NC",
+    "NSW",
+    "NV",
+    "North Holland",
+    "OH",
+    "ON",
+    "OR",
+    "QC",
+    "Seoul",
+    "Singapore",
+    "Stockholm",
+    "TX",
+    "UT",
+    "VA",
+    "Zurich"
+  ],
+  "tier": [
+    "Tier I",
+    "Tier II",
+    "Tier III",
+    "Tier IV"
+  ],
+  "record_level": [
+    "Building",
+    "Campus"
+  ]
+}
