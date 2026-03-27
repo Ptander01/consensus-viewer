@@ -375,8 +375,8 @@ export default function FeaturePopup({ feature, onClose }: FeaturePopupProps) {
               <div className="px-4 pb-4 space-y-2">
                 <DetailRow label="Full Capacity" value={props.full_capacity_mw} unit="MW" />
                 <DetailRow label="Commissioned" value={props.commissioned_power_mw} unit="MW" highlight="green" />
-                <DetailRow label="Under Construction" value={props.uc_power_mw} unit="MW" highlight="amber" />
-                <DetailRow label="Planned" value={props.planned_power_mw} unit="MW" highlight="blue" />
+                <DetailRow label="Under Construction" value={props.capacity_under_construction_mw} unit="MW" highlight="amber" />
+                <DetailRow label="Planned" value={props.planned_capacity_mw} unit="MW" highlight="blue" />
                 <DetailRow label="Facility Size" value={props.facility_sqft} unit="sq ft" />
               </div>
             )}

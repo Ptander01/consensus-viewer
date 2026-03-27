@@ -20,14 +20,7 @@ const INDIVIDUAL_SOURCES = [
   'ConstructionIQ'
 ]
 
-// Hyperscaler companies (excludes "Colo - All Other")
-const HYPERSCALER_COMPANIES = [
-  'NovaTech Industries',
-  'Apex Cloud Solutions',
-  'Meridian Digital',
-  'Titan Infrastructure',
-  'Pinnacle Systems'
-]
+// Hyperscaler companies list is managed in App.tsx for client-side filtering
 
 // Capacity type options
 const CAPACITY_TYPES: Array<{ value: FilterState['capacityType']; label: string; description: string }> = [
@@ -39,7 +32,8 @@ const CAPACITY_TYPES: Array<{ value: FilterState['capacityType']; label: string;
 
 export default function FilterPanel({ lookups }: FilterPanelProps) {
   const { filters, setFilters, clearFilters } = useFilters()
-  const { theme } = useTheme()
+  const _theme = useTheme() // theme context available for future use
+  void _theme
 
   const hasActiveFilters =
     filters.company ||

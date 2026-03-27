@@ -49,9 +49,7 @@ const initialFilters: FilterState = {
   capacityType: 'full_capacity_mw',
 }
 
-// ============================================================================
-// Static data loader — replaces all /api/* calls
-// ============================================================================
+// Static data loader
 async function loadStaticJSON<T>(path: string): Promise<T | null> {
   try {
     const res = await fetch(path)
@@ -66,6 +64,7 @@ async function loadStaticJSON<T>(path: string): Promise<T | null> {
 function App() {
   // Raw (unfiltered) data loaded once from static files
   const [allFeatures, setAllFeatures] = useState<Feature[]>([])
+  const [allLayers, setAllLayers] = useState<Record<string, Feature[]>>({})
   const [statistics, setStatistics] = useState<Statistics | null>(null)
   const [lookups, setLookups] = useState<Lookups | null>(null)
   const [filters, setFilters] = useState<FilterState>(initialFilters)
@@ -98,7 +97,7 @@ function App() {
     )
   }, [filters])
 
-  // ========== Load all static data on mount ==========
+  // Load all static data on mount
   useEffect(() => {
     async function loadAll() {
       setLoading(true)
@@ -115,62 +114,13 @@ function App() {
         if (lookupsData) setLookups(lookupsData)
         if (statsData) setStatistics(statsData)
 
-        // Store all layer data in a map for quick switching
-        layerCache.current = {
-          combined: combinedData?.features || [],
-          campuses: campusesData?.features || [],
-          buildings: buildingsData?.features || [],
-        }
-
-        setAllFeatures(layerCache.current[layer])
-      } catch (err) {
-        console.error('Failed to load static data:', err)
-        setError('Failed to load data files.')
-      } finally {
-        setLoading(false)
-      }
-    }
-    loadAll()
-  }, [])
-
-  // Cache for all layers
-  const layerCache = useCallback(() => {}, []) as any
-  // Use a ref instead
-  const layerCacheRef = useMemo(() => ({ current: {} as Record<string, Feature[]> }), [])
-  // Reassign
-  const layerCacheActual = layerCacheRef
-
-  // Overwrite the above with a proper ref approach
-  const layerCacheData = useMemo(() => ({ current: {} as Record<string, Feature[]> }), [])
-
-  // Re-do the loading with a proper pattern:
-  // We'll store everything in state instead.
-  const [allLayers, setAllLayers] = useState<Record<string, Feature[]>>({})
-
-  // Load all static data on mount (corrected)
-  useEffect(() => {
-    async function loadAll() {
-      setLoading(true)
-      setError(null)
-      try {
-        const [lookupsData, statsData, combinedData, campusesData, buildingsData] = await Promise.all([
-          loadStaticJSON<Lookups>('/data/lookups.json'),
-          loadStaticJSON<Statistics>('/data/statistics.json'),
-          loadStaticJSON<{ features: Feature[] }>('/data/combined.geojson'),
-          loadStaticJSON<{ features: Feature[] }>('/data/campuses.geojson'),
-          loadStaticJSON<{ features: Feature[] }>('/data/buildings.geojson'),
-        ])
-
-        if (lookupsData) setLookups(lookupsData)
-        if (statsData) setStatistics(statsData)
-
-        const layers = {
+        const layers: Record<string, Feature[]> = {
           combined: combinedData?.features || [],
           campuses: campusesData?.features || [],
           buildings: buildingsData?.features || [],
         }
         setAllLayers(layers)
-        setAllFeatures(layers[layer])
+        setAllFeatures(layers['combined'])
       } catch (err) {
         console.error('Failed to load static data:', err)
         setError('Failed to load data files.')
@@ -188,7 +138,7 @@ function App() {
     }
   }, [layer, allLayers])
 
-  // ========== Client-side filtering ==========
+  // Client-side filtering
   const features = useMemo(() => {
     let filtered = allFeatures
 
@@ -264,7 +214,7 @@ function App() {
     return filtered
   }, [allFeatures, filters])
 
-  // ========== Client-side export ==========
+  // Client-side export
   const handleExportCSV = useCallback(() => {
     if (!features.length) return
 
@@ -274,7 +224,7 @@ function App() {
 
     const rows = features.map(f => {
       const coords = f.geometry?.coordinates || [null, null]
-      const row: Record<string, any> = { longitude: coords[0], latitude: coords[1], ...f.properties }
+      const row: Record<string, unknown> = { longitude: coords[0], latitude: coords[1], ...f.properties }
       return headers.map(h => JSON.stringify(row[h] ?? '')).join(',')
     })
 
@@ -352,7 +302,6 @@ function App() {
 
               {/* Content Views */}
               <div className="mt-4 relative min-h-[calc(100vh-280px)]">
-                {/* Map View */}
                 {activeView === 'map' && (
                   <div className="relative z-10">
                     <MapContainer
@@ -366,7 +315,6 @@ function App() {
                   </div>
                 )}
 
-                {/* Frosted Glass Overlay for Table View */}
                 {activeView === 'table' && (
                   <div className="relative z-10 floating-sheet p-6 animate-fade-in">
                     <DataTable
@@ -379,7 +327,6 @@ function App() {
                   </div>
                 )}
 
-                {/* Frosted Glass Overlay for Charts View */}
                 {activeView === 'charts' && (
                   <div className="relative z-10 floating-sheet p-6 animate-fade-in">
                     <Charts
@@ -394,7 +341,7 @@ function App() {
           </div>
         </div>
 
-        {/* Feature Popup - Full screen slide-in panel */}
+        {/* Feature Popup */}
         <FeaturePopup
           feature={popupFeature}
           onClose={() => setPopupFeature(null)}

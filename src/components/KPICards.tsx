@@ -39,8 +39,8 @@ export default function KPICards({ statistics, features, loading, isFiltered }: 
       }
 
       // Sum capacity
-      const fullCapacity = parseFloat(props?.full_capacity_mw) || 0
-      const commissioned = parseFloat(props?.commissioned_power_mw) || 0
+      const fullCapacity = Number(props?.full_capacity_mw) || 0
+      const commissioned = Number(props?.commissioned_power_mw) || 0
 
       totalCapacityMw += fullCapacity
       commissionedMw += commissioned

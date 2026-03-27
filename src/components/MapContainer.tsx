@@ -159,7 +159,7 @@ const getCompanyColor = (company: string | undefined): { primary: string; glow: 
   return COMPANY_COLORS[company] || COMPANY_COLORS['default']
 }
 
-export default function MapContainer({ features, loading, selectedFeature, filters, isBackground, onFeatureClick }: MapContainerProps) {
+export default function MapContainer({ features, loading, selectedFeature, filters, isBackground: _isBackground, onFeatureClick }: MapContainerProps) {
   const mapContainer = useRef<HTMLDivElement>(null)
   const map = useRef<maplibregl.Map | null>(null)
   const popup = useRef<maplibregl.Popup | null>(null)
