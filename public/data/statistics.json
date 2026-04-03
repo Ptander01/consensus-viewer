@@ -1,53 +1,31 @@
 {
-  "generated": "2026-03-26T00:00:00Z",
+  "generated": "2026-04-03T12:21:38.932315",
   "summary": {
-    "total_buildings": 280,
-    "total_campuses": 120,
-    "total_capacity_mw": 21647,
-    "total_capacity_gw": 21.65,
-    "commissioned_mw": 6102.5,
-    "under_construction_mw": 945.9,
-    "planned_mw": 5686.7,
-    "avg_mw_per_campus": 180.4
+    "total_buildings": 5599,
+    "total_capacity_mw": 0,
+    "total_capacity_gw": 0,
+    "commissioned_mw": 0,
+    "under_construction_mw": 0,
+    "planned_mw": 0,
+    "total_campuses": 3988,
+    "avg_mw_per_campus": 0
   },
   "by_company": {
-    "NovaTech Industries": 3200,
-    "Apex Cloud Solutions": 2800,
-    "Meridian Digital": 2600,
-    "Titan Infrastructure": 2400,
-    "Pinnacle Systems": 2100,
-    "Vanguard Computing": 1800,
-    "Atlas Data Services": 1600,
-    "Horizon Networks": 1400,
-    "Summit Technologies": 1200,
-    "Ironclad Hosting": 800,
-    "Cirrus Platforms": 700,
-    "Bedrock Digital": 500,
-    "Keystone Cloud": 300,
-    "Forge Data Corp": 200,
-    "Sentinel Hosting": 147
+    "Major Colo": 840,
+    "Other": 4625,
+    "Hyperscaler": 134
   },
   "by_source": {
-    "DataScout Alpha": 85,
-    "InfraTracker": 78,
-    "BuildWatch": 72,
-    "GridMonitor": 68,
-    "SiteIntel": 65,
-    "CapacityView": 60,
-    "PowerScope": 55,
-    "FacilityPulse": 50,
-    "ConstructionIQ": 45
+    "PeeringDB": 5263,
+    "OpenStreetMap": 336
   },
   "by_region": {
-    "AMER": 80,
-    "EMEA": 25,
-    "APAC": 15
+    "AMER": 2339.0,
+    "EMEA": 1899.0,
+    "APAC": 1361.0
   },
   "by_status": {
-    "Active": 37,
-    "Under Construction": 30,
-    "Planned": 24,
-    "Pre-Development": 22,
-    "Decommissioned": 7
-  }
+    "Active": 5599
+  },
+  "by_year": {}
 }
