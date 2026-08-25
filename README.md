@@ -1,68 +1,189 @@
 # Data Center Consensus Dashboard
 
-> **Live Demo:** [aidatacentertracker.vercel.app](https://aidatacentertracker.vercel.app/)
+An interactive map, data table and charting interface over 5,599 data-centre
+buildings resolved into 3,988 campuses across 147 countries. Records arriving from
+different sources with different names for the same physical site are clustered by
+spatial proximity into a Universal Campus ID, so `Equinix DC1-DC15,DC21-DC22 -
+Ashburn` and its neighbours resolve to one campus rather than fifteen dots.
+MapLibre GL for the map, Apache ECharts for the statistics, TanStack Table for the
+filterable grid. Static build — no backend, no API keys.
 
-A web application designed to visualize and analyze global data center infrastructure across multiple intelligence sources. This dashboard aggregates conflicting facility data, clusters it into unified campuses, and provides an interactive map, data table, and charting interface to explore capacity, status, and essential site metrics.
+This is the public rebuild of a consensus model built at Meta. The private version
+reconciles nine commercial and internal sources; this one demonstrates the same
+harmonisation method on data anyone can download.
 
-**Note:** This repository contains a sanitized version of the application. All proprietary data, internal company references, and sensitive coordinates have been removed and replaced with a robust synthetic dataset for demonstration purposes.
+![Campus-level consensus map with confidence colouring](docs/hero.webp)
 
-## Key Features
+*Placeholder still. Map filtering, campus drill-down and the linked charts are all interactive — a demo GIF replaces this.*
 
-- **Interactive Global Map:** Built with MapLibre GL JS, featuring custom SVG arc status indicators, dynamic zooming, and cluster-level to building-level drill-downs.
-- **Comprehensive Filtering:** Filter by company type (Hyperscaler, Colocation, Enterprise), region, country, facility status, tier, and capacity ranges.
-- **Data Table View:** A robust, paginated data grid built with TanStack Table for deep dives into specific facility metrics.
-- **Analytics Charts:** ECharts-powered visualizations showing capacity distribution by company, status breakdowns, and regional trends.
-- **Light/Dark Mode:** Full theme support with tailored map basemaps (CARTO) and UI colors.
-- **Client-Side Export:** Export filtered data as CSV or GeoJSON directly from the browser.
+**Live → [aidatacentertracker.vercel.app](https://aidatacentertracker.vercel.app/)**
+· **Case study → [pta-portfolio.vercel.app/work/consensus-viewer](https://pta-portfolio.vercel.app/work/consensus-viewer)**
 
-## Tech Stack
+---
 
-| Layer | Technology |
+## What's in it
+
+| | Count |
 |---|---|
-| **Framework** | React 18 + TypeScript |
-| **Build Tool** | Vite |
-| **Styling** | Tailwind CSS (Glassmorphism UI) |
-| **Mapping** | MapLibre GL JS |
-| **Charts** | Apache ECharts (echarts-for-react) |
-| **Tables** | TanStack Table |
-| **Icons** | Lucide React |
-| **Hosting** | Vercel (static deployment) |
+| Buildings | 5,599 |
+| Campuses after clustering | 3,988 |
+| Combined layer (buildings ∪ campuses) | 9,587 |
+| Countries | 147 |
+| Sources | 2 — PeeringDB (5,263) and OpenStreetMap (336) |
 
-## Getting Started
+### The Universal Campus ID
 
-### Prerequisites
-- Node.js (v18+)
-- pnpm
+The clustering key. Nearby records belonging to the same operator collapse to one
+human-readable identifier:
 
-### Install and Run
-
-```bash
-pnpm install
-pnpm dev
+```
+{country}-{state}-{city}-{nnn}      US-VA-Ashburn-001
 ```
 
-The dashboard will be available at `http://localhost:5173`.
+That is what lets a table row, a map dot and a chart segment all refer to the same
+physical campus without any source agreeing on an ID scheme.
 
-### Build for Production
+**The details that would have made it wrong:**
 
-```bash
-pnpm build
+- **Clustering happens before aggregation, not after.** Roll up first and you
+  count the same campus once per source; cluster first and the counts mean
+  something. The 5,599 → 3,988 reduction *is* the deduplication.
+- **Capacity is empty, and the dashboard says so.** Neither PeeringDB nor
+  OpenStreetMap publishes facility power, so `full_capacity_mw` is null on every
+  record here and the capacity KPIs read zero. That is honest rather than broken —
+  the private version's capacity comes from licensed sources that cannot be
+  republished. A demo that invented plausible megawatts would have looked better
+  and been worthless.
+- **`company_clean` is a normalised field, not the raw string.** Operators appear
+  under many spellings across sources; the taxonomy collapses them so filtering by
+  operator returns a complete set rather than one spelling of it.
+
+---
+
+## Data provenance
+
+**This is real data from open sources, not a synthetic dataset.** Every facility
+here is a genuine record from:
+
+- **[PeeringDB](https://www.peeringdb.com/)** — the public interconnection
+  database; 5,263 facilities
+- **[OpenStreetMap](https://www.openstreetmap.org/copyright)** — ODbL licensed;
+  336 facilities
+
+What was removed for this build is the licensed vendor data and the internal
+reference set, along with the capacity figures that came with them. The
+harmonisation, clustering and rendering are the same code paths; only the inputs
+are narrower.
+
+*(An earlier version of this README described the dataset as synthetic. It is not,
+and the open provenance is the more useful claim.)*
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+    PDB["PeeringDB"]:::src
+    OSM["OpenStreetMap (ODbL)"]:::src
+    PIPE["harmonise + UCID clustering<br/>(offline, Python)"]
+    GJ["public/data/*.geojson<br/>buildings, campuses, combined"]:::gen
+    STAT["statistics.json<br/>precomputed rollups"]:::gen
+    LK["lookups.json<br/>filter vocabularies"]:::gen
+
+    MAP["MapLibre GL map"]
+    TBL["TanStack Table"]
+    CH["ECharts panels"]
+    STATE{{"shared filter state"}}
+
+    PDB --> PIPE
+    OSM --> PIPE
+    PIPE --> GJ
+    PIPE --> STAT
+    PIPE --> LK
+    GJ --> STATE
+    STAT --> STATE
+    LK --> STATE
+    STATE --> MAP
+    STATE --> TBL
+    STATE --> CH
+
+    classDef src fill:#1f2933,stroke:#7ecfb2,color:#e6edf3
+    classDef gen fill:#22272e,stroke:#f0c96e,color:#e6edf3
 ```
 
-Output is generated in the `dist/` directory, ready for static hosting.
+The important edge: **statistics are precomputed at build time, not derived in the
+browser.** Recomputing rollups over 9,587 features on every filter change is what
+makes a dashboard feel slow; `statistics.json` is generated once and the client
+only slices it.
 
-## Data Architecture
+---
 
-The application loads all data from static JSON/GeoJSON files in `public/data/` at startup, with all filtering and aggregation performed client-side:
+## Quickstart
 
-| File | Description |
-|---|---|
-| `campuses.geojson` | Aggregated campus-level data (120 campuses) |
-| `buildings.geojson` | Individual building-level data (280 buildings) |
-| `combined.geojson` | Unified dataset for search and broad filtering |
-| `lookups.json` | Filter dropdown options and metadata |
-| `statistics.json` | Pre-calculated KPI metrics |
+```bash
+npm install
+npm run dev
+```
 
-## Portfolio Context
+No API keys and no accounts. All data is committed under `public/data/`.
 
-This project demonstrates expertise in geospatial data visualization, frontend application development, and handling complex, multi-source data reconciliation challenges in the critical infrastructure sector.
+```bash
+npm run build
+```
+
+Produces a fully static bundle — deployable to any static host.
+
+---
+
+## Using it
+
+- **Filters are global.** Choosing an operator narrows the map, the table and the
+  charts at once, because all three read one filter state rather than holding
+  their own.
+- **The table exports what you are looking at**, not the whole dataset — a filtered
+  view is usually the thing worth taking away.
+- **Zoom controls granularity.** Campuses render at all zoom levels; individual
+  buildings appear once you are close enough for them to be distinguishable
+  instead of overlapping into a blob.
+
+---
+
+## Project layout
+
+```
+public/data/
+  buildings.geojson   5,599 building-level records
+  campuses.geojson    3,988 campuses after UCID clustering
+  combined.geojson    the union both layers render from
+  statistics.json     precomputed rollups by company, source, region, status, year
+  lookups.json        filter vocabularies, and the display order for each
+src/                  React app — map, table, charts, shared filter state
+```
+
+---
+
+## Limits
+
+**No capacity data.** See above. The KPIs that depend on megawatts are structurally
+zero in this build.
+
+**Coverage is what the open sources cover.** PeeringDB is strong on
+interconnection and colocation facilities and weak on hyperscale campuses that do
+not peer publicly. OpenStreetMap coverage varies enormously by country. The 147
+countries here reflect where those two projects have contributors, not where data
+centres are.
+
+**Clustering is spatial and name-normalised, not authoritative.** Two adjacent
+operators in one building park can merge; one campus spanning a wide site can
+split. The private version scores this against a ground-truth reference; this
+build has nothing to score against.
+
+**Static snapshot.** Data was generated on 2026-04-03 and does not refresh.
+
+---
+
+## Stack
+
+React · MapLibre GL JS · Apache ECharts · TanStack Table · Vite. Static build,
+deployed on Vercel.
